@@ -1,0 +1,23 @@
+[Unit]
+Description=Whisper Vulkan STT server (whisper.cpp, port 8082)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adjust paths and model choice to match your install.
+ExecStart=%h/whisper.cpp/build/bin/whisper-server \
+    -m %h/whisper.cpp/models/ggml-base.en.bin \
+    --port 8082 --host 127.0.0.1 \
+    -l en
+Environment=LD_LIBRARY_PATH=%h/whisper.cpp/build/bin
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target
+
+# Whisper is safer to leave enabled at boot than llama — STT runs in short
+# bursts and doesn't hold VRAM the way an LLM session does.
+# Enable with: systemctl --user enable --now whisper-vulkan.service
